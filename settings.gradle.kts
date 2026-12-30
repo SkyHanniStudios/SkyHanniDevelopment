@@ -12,6 +12,3 @@ plugins {
 }
 
 rootProject.name = "SkyHanni IntelliJ Plugin"
-
-include(":detekt")
-project(":detekt").name = "detekt"

@@ -7,14 +7,16 @@ import org.jetbrains.annotations.PropertyKey
 @NonNls
 private const val BUNDLE = "messages.SkyHanniBundle"
 
-object SkyHanniBundle : DynamicBundle(BUNDLE) {
+object SkyHanniBundle {
+
+    private val instance = DynamicBundle(SkyHanniBundle::class.java, BUNDLE)
 
     @JvmStatic
-    fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any) =
-        getMessage(key, *params)
+    fun message(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any): String =
+        instance.getMessage(key, *params)
 
     @Suppress("unused")
     @JvmStatic
     fun messagePointer(@PropertyKey(resourceBundle = BUNDLE) key: String, vararg params: Any) =
-        getLazyMessage(key, *params)
+        instance.getLazyMessage(key, *params)
 }

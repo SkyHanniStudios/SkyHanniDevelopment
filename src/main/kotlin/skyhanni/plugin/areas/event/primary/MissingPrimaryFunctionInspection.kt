@@ -9,6 +9,7 @@ import com.intellij.psi.JavaPsiFacade
 import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.util.InheritanceUtil
+import org.jetbrains.kotlin.idea.base.psi.addAnnotation
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.inspections.AbstractKotlinInspection
 import org.jetbrains.kotlin.lexer.KtTokens
 import org.jetbrains.kotlin.psi.KtClass
@@ -87,7 +88,7 @@ class MissingPrimaryFunctionInspection : AbstractKotlinInspection() {
             val classOrObject = descriptor.psiElement.parent as? KtClassOrObject ?: return
             val factory = KtPsiFactory(project)
             val annotation = factory.createAnnotationEntry("@${PRIMARY_FUNCTION_ANNOTATION}(\"$name\")")
-            classOrObject.addAnnotationEntry(annotation)
+            classOrObject.addAnnotation(annotation)
             val file = classOrObject.containingFile as? KtFile ?: return
             addImportIfMissing(file, factory, PRIMARY_FUNCTION_FQN)
         }

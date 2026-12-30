@@ -9,6 +9,8 @@ import com.intellij.psi.search.FilenameIndex
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.PsiShortNamesCache
 import com.intellij.psi.util.PsiTreeUtil
+import org.jetbrains.kotlin.idea.base.psi.addAnnotation
+import org.jetbrains.kotlin.idea.base.psi.getOrCreateClassBody
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.intentions.SelfTargetingOffsetIndependentIntention
 import org.jetbrains.kotlin.psi.KtCallExpression
 import org.jetbrains.kotlin.psi.KtClass
@@ -20,7 +22,6 @@ import org.jetbrains.kotlin.psi.KtObjectDeclaration
 import org.jetbrains.kotlin.psi.KtProperty
 import org.jetbrains.kotlin.psi.KtPsiFactory
 import org.jetbrains.kotlin.psi.KtValueArgument
-import org.jetbrains.kotlin.psi.getOrCreateBody
 import java.util.function.Supplier
 
 private const val MIGRATOR_CLASS = "ConfigUpdaterMigrator"
@@ -148,11 +149,11 @@ class CreateConfigMigrationIntention :
         val existing = containingClass.companionObjects.firstOrNull()
         if (existing != null) {
             if (existing.annotationEntries.none { it.shortName?.asString() == "SkyHanniModule" }) {
-                existing.addAnnotationEntry(factory.createAnnotationEntry("@SkyHanniModule"))
+                existing.addAnnotation(factory.createAnnotationEntry("@SkyHanniModule"))
             }
             return existing
         }
-        val body = containingClass.getOrCreateBody()
+        val body = containingClass.getOrCreateClassBody()
         return body.addBefore(
             factory.createObject("@SkyHanniModule\ncompanion object {}"),
             body.rBrace
@@ -163,7 +164,7 @@ class CreateConfigMigrationIntention :
         companion.declarations.filterIsInstance<KtFunction>()
             .firstOrNull { it.name == "onConfigFix" }
             ?.let { return it }
-        val body = companion.getOrCreateBody()
+        val body = companion.getOrCreateClassBody()
         return body.addBefore(
             factory.createFunction(
                 "@HandleEvent\nfun onConfigFix(event: ConfigUpdaterMigrator.ConfigFixEvent) {}"

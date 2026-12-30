@@ -91,7 +91,12 @@ private class StubInsertHandler(
         val elementAtStart = file.findElementAt(context.startOffset) ?: return
         val function = PsiTreeUtil.getParentOfType(elementAtStart, KtNamedFunction::class.java, false) ?: return
 
-        val stubText = "@$HANDLE_EVENT_ANNOTATION\nfun $primaryName(event: $eventSimpleName) {\n\n}"
+        val stubText = """
+            @$HANDLE_EVENT_ANNOTATION
+            fun $primaryName(event: $eventSimpleName) {
+
+            }
+        """.trimIndent()
         val functionStart = function.textRange.startOffset
         val functionEnd = function.textRange.endOffset
 
