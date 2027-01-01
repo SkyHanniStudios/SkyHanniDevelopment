@@ -1,8 +1,9 @@
-import io.gitlab.arturbosch.detekt.Detekt
-import io.gitlab.arturbosch.detekt.DetektCreateBaselineTask
+import dev.detekt.gradle.Detekt
+import dev.detekt.gradle.DetektCreateBaselineTask
 import org.jetbrains.changelog.Changelog
 import org.jetbrains.changelog.markdownToHTML
 import org.jetbrains.intellij.platform.gradle.TestFrameworkType
+import org.jetbrains.kotlin.gradle.dsl.KotlinVersion
 import java.util.Properties
 
 plugins {
@@ -29,13 +30,16 @@ version = providers.gradleProperty("pluginVersion").get()
 
 // Set the JVM language level used to build the project.
 kotlin {
-    jvmToolchain(21)
+    jvmToolchain(25)
+    compilerOptions {
+        languageVersion = KotlinVersion.KOTLIN_2_5
+        apiVersion = KotlinVersion.KOTLIN_2_4
+    }
 }
 
 // Configure project's dependencies
 repositories {
     mavenCentral()
-    maven("https://maven.notenoughupdates.org/releases") // NEU detekt rules
     // IntelliJ Platform Gradle Plugin Repositories Extension - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-repositories-extension.html
     intellijPlatform {
         defaultRepositories()
@@ -67,9 +71,8 @@ dependencies {
         bundledPlugin("org.jetbrains.kotlin")
     }
 
-    detektPlugins(libs.detekt.neu)
-    detektPlugins(project(":detekt"))
-    detektPlugins(libs.detekt.formatting)
+    detekt(libs.detekt.cli)
+    detektPlugins(libs.detektrules.ktlint)
 }
 
 // Configure IntelliJ Platform Gradle Plugin - read more: https://plugins.jetbrains.com/docs/intellij/tools-intellij-platform-gradle-plugin-extension.html
@@ -200,27 +203,22 @@ detekt {
 }
 
 tasks.withType<Detekt>().configureEach {
-    outputs.cacheIf { false } // Custom rules won't work if cached
-
     val isDetektMain = (this.name == "detektMain")
     val outputFileName = if (isDetektMain) "main" else "detekt"
     val detektDir = rootProject.layout.buildDirectory.dir("reports/detekt").get().asFile.absolutePath
     reports {
         html.required.set(true) // observe findings in your browser with structure and code snippets
         html.outputLocation.set(file("$detektDir/$outputFileName.html"))
-        xml.required.set(true) // checkstyle like format mainly for integrations like Jenkins
-        xml.outputLocation.set(file("$detektDir/$outputFileName.xml"))
+        checkstyle.required.set(true) // checkstyle like format mainly for integrations like Jenkins
+        checkstyle.outputLocation.set(file("$detektDir/$outputFileName.xml"))
         sarif.required.set(true) // standardized SARIF format (https://sarifweb.azurewebsites.net/) to support integrations with GitHub Code Scanning
         sarif.outputLocation.set(file("$detektDir/$outputFileName.sarif"))
-        md.required.set(true) // simple Markdown format
-        md.outputLocation.set(file("$detektDir/$outputFileName.md"))
-        txt.required.set(true)
-        txt.outputLocation.set(file("$detektDir/$outputFileName.txt"))
+        markdown.required.set(true) // simple Markdown format
+        markdown.outputLocation.set(file("$detektDir/$outputFileName.md"))
     }
 }
 
 tasks.withType<DetektCreateBaselineTask>().configureEach {
-    outputs.cacheIf { false } // Custom rules won't work if cached
     val isMainBaseline = (this.name == "detektBaselineMain")
     val outputFileName = if (isMainBaseline) "baseline-main" else "baseline"
     baseline.set(file(rootProject.layout.projectDirectory.file("detekt/$outputFileName.xml")))

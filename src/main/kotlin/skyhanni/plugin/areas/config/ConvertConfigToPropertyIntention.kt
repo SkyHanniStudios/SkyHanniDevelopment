@@ -32,7 +32,7 @@ class ConvertConfigToPropertyIntention :
         oldType.replace(factory.createType("Property<${oldType.text}>"))
 
         val oldInit = element.initializer ?: return
-        element.initializer = factory.createExpression("Property.of(${oldInit.text})")
+        oldInit.replace(factory.createExpression("Property.of(${oldInit.text})"))
 
         val file = element.containingKtFile
         if (file.importDirectives.none { it.importedFqName?.asString() == PROPERTY_FQN }) {

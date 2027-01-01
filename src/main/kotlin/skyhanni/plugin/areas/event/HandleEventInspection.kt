@@ -9,6 +9,7 @@ import com.intellij.psi.PsiElementVisitor
 import com.intellij.psi.search.GlobalSearchScope
 import com.intellij.psi.search.PsiShortNamesCache
 import com.intellij.psi.util.InheritanceUtil
+import org.jetbrains.kotlin.idea.base.psi.addModifierKeyword
 import org.jetbrains.kotlin.idea.codeinsight.api.classic.inspections.AbstractKotlinInspection
 import org.jetbrains.kotlin.idea.util.AnnotationModificationHelper
 import org.jetbrains.kotlin.lexer.KtTokens
@@ -165,7 +166,7 @@ class HandleEventInspection : AbstractKotlinInspection() {
         override fun getFamilyName() = name
 
         override fun applyFix(project: Project, descriptor: ProblemDescriptor) {
-            (descriptor.psiElement.parent as? KtNamedFunction)?.addModifier(KtTokens.PRIVATE_KEYWORD)
+            (descriptor.psiElement.parent as? KtNamedFunction)?.addModifierKeyword(KtTokens.PRIVATE_KEYWORD)
         }
     }
 }
